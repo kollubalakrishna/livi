@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIVI Cafe & Kitchen — Savor the Elegance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: '#C8A97E',
+                        'gold-light': '#D9C4A0',
+                        'gold-dark': '#A8894F',
+                        charcoal: '#1A1A1A',
+                        'charcoal-light': '#2D2D2D',
+                        'charcoal-mid': '#3A3A3A',
+                        cream: '#FAF9F6',
+                        'cream-dark': '#F0EDE8',
+                        'warm-gray': '#8B8680',
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        body: ['DM Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; }
+        ::selection { background: #C8A97E; color: #fff; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #FAF9F6; }
+        ::-webkit-scrollbar-thumb { background: #C8A97E; border-radius: 3px; }
+
+        .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); }
+        .glass-light { background: rgba(255,255,255,0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(200,169,126,0.15); }
+        .glass-dark { background: rgba(26,26,26,0.88); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(200,169,126,0.1); }
+
+        .header-scrolled { background: rgba(26,26,26,0.93) !important; backdrop-filter: blur(24px) !important; -webkit-backdrop-filter: blur(24px) !important; border-bottom: 1px solid rgba(200,169,126,0.1) !important; }
+
+        .gold-line { width: 60px; height: 1px; background: #C8A97E; }
+        .gold-line-long { width: 120px; height: 1px; background: linear-gradient(90deg, transparent, #C8A97E, transparent); }
+
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        .menu-scroll { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .menu-scroll::-webkit-scrollbar { display: none; }
+        .menu-card { scroll-snap-align: start; }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; gap: 10px; }
+        .gallery-grid .gi-1 { grid-row: span 2; }
+        .gallery-grid .gi-4 { grid-row: span 2; }
+        .gallery-grid .gi-6 { grid-column: span 2; }
+        @media (max-width: 1023px) {
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 200px; }
+            .gallery-grid .gi-1, .gallery-grid .gi-4 { grid-row: span 1; }
+            .gallery-grid .gi-6 { grid-column: span 1; }
+        }
+
+        .gallery-item { overflow: hidden; position: relative; }
+        .gallery-item img { transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.7s ease; }
+        .gallery-item:hover img { transform: scale(1.08); filter: brightness(0.65); }
+        .gallery-item .gallery-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.5s ease; }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        .testimonial-track { display: flex; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .testimonial-slide { min-width: 100%; }
+
+        .form-input { background: transparent; border: 1px solid rgba(200,169,126,0.3); border-radius: 4px; padding: 14px 16px; color: #FAF9F6; font-family: 'DM Sans', sans-serif; font-size: 14px; transition: border-color 0.3s ease, box-shadow 0.3s ease; width: 100%; outline: none; }
+        .form-input::placeholder { color: rgba(250,249,246,0.4); }
+        .form-input:focus { border-color: #C8A97E; box-shadow: 0 0 0 3px rgba(200,169,126,0.1); }
+
+        .mobile-menu { transform: translateX(100%); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .mobile-menu.open { transform: translateX(0); }
+
+        .modal-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-backdrop.active { opacity: 1; pointer-events: all; }
+        .modal-content { transform: scale(0.9) translateY(20px); opacity: 0; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease; }
+        .modal-backdrop.active .modal-content { transform: scale(1) translateY(0); opacity: 1; }
+
+        .social-float a { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .social-float a:hover { background: #C8A97E !important; transform: scale(1.1); }
+
+        .enquiry-float-btn { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);margin-left: 20; }
+        .enquiry-float-btn:hover { background: #A8894F !important; letter-spacing: 4px; }
+
+        .btn-gold { background: #C8A97E; color: #fff; padding: 14px 36px; font-size: 12px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; border: none; cursor: pointer; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; display: inline-block; text-decoration: none; }
+        .btn-gold::before { content: ''; position: absolute; inset: 0; background: #A8894F; transform: scaleX(0); transform-origin: right; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .btn-gold:hover::before { transform: scaleX(1); transform-origin: left; }
+        .btn-gold span { position: relative; z-index: 1; }
+        .btn-outline-gold { border: 1px solid #C8A97E; color: #C8A97E; padding: 14px 36px; font-size: 12px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; background: transparent; cursor: pointer; transition: all 0.4s ease; display: inline-block; text-decoration: none; }
+        .btn-outline-gold:hover { background: #C8A97E; color: #fff; }
+
+        .delivery-card { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .delivery-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(200,169,126,0.15); border-color: #C8A97E !important; }
+
+        .nav-link { position: relative; }
+        .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: #C8A97E; transition: width 0.3s ease; }
+        .nav-link:hover::after { width: 100%; }
+
+        .wedding-frame { position: relative; }
+        .wedding-frame::before { content: ''; position: absolute; inset: -12px; border: 1px solid rgba(200,169,126,0.4); pointer-events: none; }
+        .wedding-frame::after { content: ''; position: absolute; inset: -6px; border: 1px solid rgba(200,169,126,0.2); pointer-events: none; }
+
+        .toast { transform: translateY(20px); opacity: 0; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        .section-num { font-family: 'Playfair Display', serif; font-size: 80px; font-weight: 700; color: rgba(200,169,126,0.08); line-height: 1; position: absolute; top: -20px; left: -10px; pointer-events: none; }
+
+        @keyframes shimmer { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .star-shimmer { animation: shimmer 2s ease-in-out infinite; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .float-anim { animation: float 4s ease-in-out infinite; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body class="font-body bg-cream text-charcoal antialiased">
+
+    <!-- FLOATING SOCIAL ICONS -->
+    <div class="social-float fixed bottom-8 right-6 z-50 flex flex-col gap-3">
+        <a href="#" aria-label="Instagram" class="w-11 h-11 rounded-full glass-dark flex items-center justify-center text-white/70 hover:text-white text-sm"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Facebook" class="w-11 h-11 rounded-full glass-dark flex items-center justify-center text-white/70 hover:text-white text-sm"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="WhatsApp" class="w-11 h-11 rounded-full glass-dark flex items-center justify-center text-white/70 hover:text-white text-sm"><i class="fab fa-whatsapp"></i></a>
+    </div>
+
+    <!-- FLOATING ENQUIRY BUTTON -->
+    <!-- <div class="fixed left-0 top-1/2 -translate-y-1/2 z-50 hidden lg:block">
+        <button onclick="openEnquiry()" class="enquiry-float-btn bg-gold text-white text-[11px] tracking-[3px] uppercase font-semibold px-8 py-3 origin-left -rotate-90 cursor-pointer border-none" aria-label="Open Enquiry Form">Enquiry Now</button>
+    </div> -->
+
+    <!-- HEADER -->
+    <header id="mainHeader" class="fixed top-0 left-0 w-full z-[100] transition-all duration-300" style="background:transparent;">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between h-20">
+            <a href="#" class="flex-shrink-0">
+                <span class="font-display text-2xl font-bold text-white tracking-wider">LIVI</span>
+                <span class="block text-[9px] tracking-[4px] uppercase text-white/60 font-medium -mt-1">Cafe & Kitchen</span>
+            </a>
+            <nav class="hidden lg:flex items-center gap-10" aria-label="Main Navigation">
+                <a href="#about" class="nav-link text-[12px] tracking-[2px] uppercase font-medium text-white/80 hover:text-white transition-colors">About</a>
+                <a href="#menu" class="nav-link text-[12px] tracking-[2px] uppercase font-medium text-white/80 hover:text-white transition-colors">Menu</a>
+                <a href="#events" class="nav-link text-[12px] tracking-[2px] uppercase font-medium text-white/80 hover:text-white transition-colors">Events</a>
+                <a href="#gallery" class="nav-link text-[12px] tracking-[2px] uppercase font-medium text-white/80 hover:text-white transition-colors">Gallery</a>
+                <a href="#contact" class="nav-link text-[12px] tracking-[2px] uppercase font-medium text-white/80 hover:text-white transition-colors">Contact</a>
+            </nav>
+            <div class="flex items-center gap-5">
+                <a href="#reservation" class="hidden lg:inline-block btn-gold text-[11px] !py-3 !px-7"><span>Reserve a Table</span></a>
+                <button id="menuToggle" class="lg:hidden text-white text-xl p-2" aria-label="Open Menu"><i class="fas fa-bars"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE MENU -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-0 z-[200] bg-charcoal">
+        <div class="flex items-center justify-between px-6 h-20">
+            <span class="font-display text-2xl font-bold text-white tracking-wider">LIVI</span>
+            <button id="menuClose" class="text-white text-xl p-2" aria-label="Close Menu"><i class="fas fa-times"></i></button>
+        </div>
+        <nav class="flex flex-col items-center justify-center flex-1 gap-8 pt-16" aria-label="Mobile Navigation">
+            <a href="#about" class="mobile-nav-link font-display text-3xl text-white/80 hover:text-gold transition-colors">About</a>
+            <a href="#menu" class="mobile-nav-link font-display text-3xl text-white/80 hover:text-gold transition-colors">Menu</a>
+            <a href="#events" class="mobile-nav-link font-display text-3xl text-white/80 hover:text-gold transition-colors">Events</a>
+            <a href="#gallery" class="mobile-nav-link font-display text-3xl text-white/80 hover:text-gold transition-colors">Gallery</a>
+            <a href="#contact" class="mobile-nav-link font-display text-3xl text-white/80 hover:text-gold transition-colors">Contact</a>
+            <div class="gold-line-long mt-4"></div>
+            <a href="#reservation" class="mobile-nav-link btn-gold mt-2"><span>Reserve a Table</span></a>
+            <a href="#" onclick="openEnquiry(); closeMobileMenu();" class="mobile-nav-link btn-outline-gold mt-2">Enquiry Now</a>
+        </nav>
+        <div class="absolute bottom-10 left-0 right-0 flex justify-center gap-6">
+            <a href="#" class="text-white/40 hover:text-gold transition-colors text-lg"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="text-white/40 hover:text-gold transition-colors text-lg"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="text-white/40 hover:text-gold transition-colors text-lg"><i class="fab fa-whatsapp"></i></a>
+        </div>
+    </div>
+
+    <!-- ENQUIRY MODAL -->
+    <div id="enquiryModal" class="modal-backdrop fixed inset-0 z-[300] flex items-center justify-center px-4" style="background:rgba(0,0,0,0.6);">
+        <div class="modal-content glass-dark rounded-2xl p-8 md:p-10 w-full max-w-lg relative">
+            <button onclick="closeEnquiry()" class="absolute top-5 right-5 text-white/40 hover:text-gold transition-colors text-lg" aria-label="Close"><i class="fas fa-times"></i></button>
+            <p class="text-gold text-[11px] tracking-[3px] uppercase font-semibold mb-2">Get in Touch</p>
+            <h3 class="font-display text-2xl md:text-3xl text-white font-semibold mb-6">Enquiry Now</h3>
+            <form id="enquiryForm" class="space-y-4" onsubmit="submitEnquiry(event)">
+                <input type="text" placeholder="Your Name" class="form-input" required>
+                <input type="tel" placeholder="Phone Number" class="form-input" required>
+                <select class="form-input" required>
+                    <option value="" disabled selected style="color:rgba(250,249,246,0.4);">Enquiry Type</option>
+                    <option value="private-event" style="color:#1a1a1a;">Private Event</option>
+                    <option value="wedding" style="color:#1a1a1a;">Wedding</option>
+                    <option value="corporate" style="color:#1a1a1a;">Corporate Event</option>
+                    <option value="general" style="color:#1a1a1a;">General Enquiry</option>
+                </select>
+                <textarea placeholder="Your Message" rows="3" class="form-input resize-none"></textarea>
+                <button type="submit" class="btn-gold w-full !py-4"><span>Send Enquiry</span></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast fixed bottom-10 left-1/2 -translate-x-1/2 z-[400] glass-dark rounded-xl px-8 py-4 text-white text-sm font-medium flex items-center gap-3">
+        <i class="fas fa-check-circle text-gold"></i>
+        <span id="toastMsg">Message sent successfully!</span>
+    </div>
+
+    <!-- ============================== SECTION 1: HERO ============================== -->
+    <section id="hero" class="relative w-full h-screen min-h-[700px] overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1920&h=1080&fit=crop&auto=format&q=80" alt="LIVI Cafe Ambience" class="hero-bg-img w-full h-full object-cover" style="transform:scale(1.05);">
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/30"></div>
+        <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-cream to-transparent"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 h-full flex items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center w-full pt-20">
+                <div class="reveal">
+                    <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-6">Welcome to LIVI</p>
+                    <h1 class="font-display text-4xl sm:text-5xl md:text-6xl lg:text-[68px] text-white font-bold leading-[1.05] mb-6">
+                        Savor the<br>Elegance at<br><span class="text-gold italic">LIVI</span>
+                    </h1>
+                    <p class="text-white/60 text-base md:text-lg leading-relaxed max-w-md mb-10 font-light">
+                        Renowned for artisan pizzas, handcrafted pastas, and warm Indian hospitality amidst the lush Sark Green Fields.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#menu" class="btn-gold"><span>Explore Menu</span></a>
+                        <a href="#reservation" class="btn-outline-gold !border-white/30 !text-white hover:!bg-white hover:!text-charcoal">Reserve a Table</a>
+                    </div>
+                </div>
+                <div class="hidden lg:flex justify-end reveal reveal-delay-2">
+                    <div class="wedding-frame relative -mr-6 -mt-8 float-anim" style="transform:rotate(2deg);">
+                        <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=520&h=680&fit=crop&auto=format&q=80" alt="Indian Feast at LIVI" class="w-[380px] h-[500px] object-cover shadow-2xl">
+                        <div class="absolute -bottom-5 -left-5 glass-dark rounded-xl px-6 py-4">
+                            <p class="text-gold text-[10px] tracking-[3px] uppercase font-semibold mb-1">Perfect For</p>
+                            <p class="text-white font-display text-lg font-semibold">Weddings & Events</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 opacity-60">
+            <span class="text-white text-[10px] tracking-[3px] uppercase">Scroll</span>
+            <div class="w-px h-8 bg-gradient-to-b from-white to-transparent"></div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 2: ABOUT ============================== -->
+    <section id="about" class="relative py-24 md:py-32 bg-cream overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                <div class="relative reveal">
+                    <span class="section-num">01</span>
+                    <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-4">The Experience</p>
+                    <div class="gold-line mb-8"></div>
+                    <h2 class="font-display text-3xl md:text-4xl lg:text-[44px] font-bold leading-tight mb-6">
+                        Where Culinary Art Meets <span class="text-gold italic">Timeless Charm</span>
+                    </h2>
+                    <p class="text-warm-gray leading-relaxed mb-6 text-[15px]">
+                        Nestled within the serene Sark Green Fields, LIVI Cafe & Kitchen is more than a dining destination — it is an experience. Our White Palazzo setting offers a rare blend of rustic elegance and modern luxury, creating the perfect backdrop for every occasion.
+                    </p>
+                    <p class="text-warm-gray leading-relaxed mb-10 text-[15px]">
+                        With a steadfast commitment to outstanding hospitality, we have earned a <strong class="text-charcoal">4.7-star reputation</strong> as one of Hyderabad's most beloved cafe and event destinations.
+                    </p>
+                    <div class="grid grid-cols-3 gap-6">
+                        <div class="border-t border-gold/20 pt-5">
+                            <p class="font-display text-3xl font-bold text-charcoal">4.7<span class="text-gold text-xl">★</span></p>
+                            <p class="text-warm-gray text-xs mt-1 tracking-wide uppercase">Guest Rating</p>
+                        </div>
+                        <div class="border-t border-gold/20 pt-5">
+                            <p class="font-display text-3xl font-bold text-charcoal">500<span class="text-gold text-xl">+</span></p>
+                            <p class="text-warm-gray text-xs mt-1 tracking-wide uppercase">Events Hosted</p>
+                        </div>
+                        <div class="border-t border-gold/20 pt-5">
+                            <p class="font-display text-3xl font-bold text-charcoal">5<span class="text-gold text-xl"> yrs</span></p>
+                            <p class="text-warm-gray text-xs mt-1 tracking-wide uppercase">Of Excellence</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative reveal reveal-delay-2">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=500&fit=crop&auto=format&q=80" alt="LIVI Interior" class="w-full h-[420px] object-cover rounded-sm shadow-lg">
+                        <div class="absolute -bottom-10 -left-10 w-56 h-56 rounded-sm overflow-hidden shadow-xl border-4 border-cream hidden md:block">
+                            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&h=400&fit=crop&auto=format&q=80" alt="Indian Thali" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -top-6 -right-6 w-24 h-24 border border-gold/30 rounded-sm hidden md:block"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 3: SIGNATURE MENU ============================== -->
+    <section id="menu" class="relative py-24 md:py-32 bg-cream-dark overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="text-center mb-16 reveal">
+                <span class="section-num" style="left:50%;transform:translateX(-50%);">02</span>
+                <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-4">Culinary Excellence</p>
+                <div class="gold-line-long mx-auto mb-8"></div>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-[44px] font-bold leading-tight">
+                    Our Signature <span class="text-gold italic">Creations</span>
+                </h2>
+            </div>
+            <div class="flex justify-end gap-3 mb-8 reveal">
+                <button onclick="scrollMenu(-1)" class="w-11 h-11 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-white transition-all duration-300" aria-label="Previous"><i class="fas fa-arrow-left text-sm"></i></button>
+                <button onclick="scrollMenu(1)" class="w-11 h-11 rounded-full border border-gold/30 flex items-center justify-center text-gold hover:bg-gold hover:text-white transition-all duration-300" aria-label="Next"><i class="fas fa-arrow-right text-sm"></i></button>
+            </div>
+            <div id="menuCarousel" class="menu-scroll flex gap-6 overflow-x-auto pb-4 reveal reveal-delay-1">
+                <!-- Card 1: Butter Chicken Pizza -->
+                <div class="menu-card flex-shrink-0 w-[300px] md:w-[340px] bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500 group">
+                    <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=350&fit=crop&auto=format&q=80" alt="Butter Chicken Pizza" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"></div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-display text-lg font-semibold">Butter Chicken Pizza</h3>
+                            <span class="text-gold font-semibold text-sm">₹495</span>
+                        </div>
+                        <p class="text-warm-gray text-sm leading-relaxed">Creamy butter chicken, fresh mozzarella, red onion rings & cilantro on a wood-fired crust.</p>
+                        <div class="flex gap-1 mt-3"><span class="text-[10px] tracking-wider uppercase text-gold/70 bg-gold/5 px-2 py-1 rounded">Indian Fusion</span></div>
+                    </div>
+                </div>
+                <!-- Card 2: Paneer Tikka Pasta -->
+                <div class="menu-card flex-shrink-0 w-[300px] md:w-[340px] bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500 group">
+                    <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&h=350&fit=crop&auto=format&q=80" alt="Paneer Tikka Pasta" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"></div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-display text-lg font-semibold">Paneer Tikka Pasta</h3>
+                            <span class="text-gold font-semibold text-sm">₹450</span>
+                        </div>
+                        <p class="text-warm-gray text-sm leading-relaxed">Smoky tandoori paneer, bell peppers in a spiced makhani cream sauce with penne rigate.</p>
+                        <div class="flex gap-1 mt-3"><span class="text-[10px] tracking-wider uppercase text-gold/70 bg-gold/5 px-2 py-1 rounded">Handcrafted Pasta</span></div>
+                    </div>
+                </div>
+                <!-- Card 3: Hyderabadi Dum Biryani -->
+                <div class="menu-card flex-shrink-0 w-[300px] md:w-[340px] bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500 group">
+                    <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&h=350&fit=crop&auto=format&q=80" alt="Hyderabadi Dum Biryani" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"></div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-display text-lg font-semibold">Hyderabadi Dum Biryani</h3>
+                            <span class="text-gold font-semibold text-sm">₹550</span>
+                        </div>
+                        <p class="text-warm-gray text-sm leading-relaxed">Slow-cooked aromatic basmati rice with tender chicken, saffron, dum pukht spices & raita.</p>
+                        <div class="flex gap-1 mt-3"><span class="text-[10px] tracking-wider uppercase text-gold/70 bg-gold/5 px-2 py-1 rounded">Signature Dish</span></div>
+                    </div>
+                </div>
+                <!-- Card 4: Butter Chicken -->
+                <div class="menu-card flex-shrink-0 w-[300px] md:w-[340px] bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500 group">
+                    <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&h=350&fit=crop&auto=format&q=80" alt="Butter Chicken" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"></div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-display text-lg font-semibold">Classic Butter Chicken</h3>
+                            <span class="text-gold font-semibold text-sm">₹480</span>
+                        </div>
+                        <p class="text-warm-gray text-sm leading-relaxed">Tandoori chicken simmered in a velvety tomato-butter gravy with kasuri methi & cream.</p>
+                        <div class="flex gap-1 mt-3"><span class="text-[10px] tracking-wider uppercase text-gold/70 bg-gold/5 px-2 py-1 rounded">Bestseller</span></div>
+                    </div>
+                </div>
+                <!-- Card 5: Paneer Tikka -->
+                <div class="menu-card flex-shrink-0 w-[300px] md:w-[340px] bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500 group">
+                    <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&h=350&fit=crop&auto=format&q=80" alt="Paneer Tikka" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"></div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-display text-lg font-semibold">Paneer Tikka Platter</h3>
+                            <span class="text-gold font-semibold text-sm">₹420</span>
+                        </div>
+                        <p class="text-warm-gray text-sm leading-relaxed">Charcoal-grilled cottage cheese marinated in yoghurt & spices, served with mint chutney.</p>
+                        <div class="flex gap-1 mt-3"><span class="text-[10px] tracking-wider uppercase text-gold/70 bg-gold/5 px-2 py-1 rounded">Starter</span></div>
+                    </div>
+                </div>
+                <!-- Card 6: Gulab Jamun -->
+                <div class="menu-card flex-shrink-0 w-[300px] md:w-[340px] bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500 group">
+                    <div class="h-64 overflow-hidden"><img src="https://images.unsplash.com/photo-1666190064545-4b1e312c4b9e?w=400&h=350&fit=crop&auto=format&q=80" alt="Gulab Jamun" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"></div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-display text-lg font-semibold">Gulab Jamun Platter</h3>
+                            <span class="text-gold font-semibold text-sm">₹250</span>
+                        </div>
+                        <p class="text-warm-gray text-sm leading-relaxed">Golden, melt-in-mouth milk dumplings soaked in rose-cardamom infused sugar syrup.</p>
+                        <div class="flex gap-1 mt-3"><span class="text-[10px] tracking-wider uppercase text-gold/70 bg-gold/5 px-2 py-1 rounded">Dessert</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-12 reveal reveal-delay-2">
+                <a href="#" class="btn-outline-gold">View Full Menu</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 4: WEDDINGS & EVENTS ============================== -->
+    <section id="events" class="relative py-24 md:py-32 bg-charcoal overflow-hidden">
+        <div class="absolute inset-0 opacity-[0.03]" style="background-image:url('data:image/svg+xml,<svg width=&quot;60&quot; height=&quot;60&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;><path d=&quot;M30 0L60 30L30 60L0 30Z&quot; fill=&quot;none&quot; stroke=&quot;%23C8A97E&quot; stroke-width=&quot;0.5&quot;/></svg>');"></div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <div class="relative reveal">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4">
+                            <div class="overflow-hidden rounded-sm h-64"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=500&h=500&fit=crop&auto=format&q=80" alt="Wedding Setup" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"></div>
+                            <div class="overflow-hidden rounded-sm h-40"><img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=500&h=350&fit=crop&auto=format&q=80" alt="Indian Feast" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"></div>
+                        </div>
+                        <div class="space-y-4 pt-8">
+                            <div class="overflow-hidden rounded-sm h-40"><img src="https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=500&h=350&fit=crop&auto=format&q=80" alt="Biryani Setup" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"></div>
+                            <div class="overflow-hidden rounded-sm h-64"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=500&h=500&fit=crop&auto=format&q=80" alt="Reception" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal reveal-delay-2">
+                    <span class="section-num" style="color:rgba(200,169,126,0.06);">03</span>
+                    <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-4">Celebrations</p>
+                    <div class="gold-line mb-8"></div>
+                    <h2 class="font-display text-3xl md:text-4xl lg:text-[44px] font-bold leading-tight text-white mb-6">
+                        Weddings &<br><span class="text-gold italic">Private Events</span>
+                    </h2>
+                    <p class="text-white/50 leading-relaxed mb-6 text-[15px]">
+                        The White Palazzo at LIVI offers an ethereal setting for life's most cherished moments. From intimate wedding ceremonies to grand receptions and corporate gatherings, our versatile event spaces are designed to transform your vision into reality.
+                    </p>
+                    <p class="text-white/50 leading-relaxed mb-10 text-[15px]">
+                        Our dedicated events team curates every detail — from bespoke Indian & continental menus crafted by our chefs to elegant decor that complements the lush Sark Green Fields backdrop.
+                    </p>
+                    <div class="flex flex-wrap gap-8 mb-10">
+                        <div>
+                            <p class="font-display text-2xl font-bold text-gold">200+</p>
+                            <p class="text-white/40 text-xs tracking-wider uppercase mt-1">Guest Capacity</p>
+                        </div>
+                        <div>
+                            <p class="font-display text-2xl font-bold text-gold">Custom</p>
+                            <p class="text-white/40 text-xs tracking-wider uppercase mt-1">Menu Design</p>
+                        </div>
+                        <div>
+                            <p class="font-display text-2xl font-bold text-gold">Full</p>
+                            <p class="text-white/40 text-xs tracking-wider uppercase mt-1">Event Styling</p>
+                        </div>
+                    </div>
+                    <a href="#" onclick="openEnquiry()" class="btn-gold inline-block"><span>Plan Your Event</span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 5: GALLERY ============================== -->
+    <section id="gallery" class="relative py-24 md:py-32 bg-cream overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="text-center mb-16 reveal">
+                <span class="section-num" style="left:50%;transform:translateX(-50%);">04</span>
+                <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-4">Visual Journey</p>
+                <div class="gold-line-long mx-auto mb-8"></div>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-[44px] font-bold leading-tight">
+                    The White Palazzo <span class="text-gold italic">Experience</span>
+                </h2>
+                <p class="text-warm-gray mt-4 max-w-xl mx-auto text-[15px] leading-relaxed">A glimpse into the serene beauty of Sark Green Fields and the flavours that define LIVI.</p>
+            </div>
+            <div class="gallery-grid reveal reveal-delay-1">
+                <div class="gallery-item gi-1 rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600&h=900&fit=crop&auto=format&q=80" alt="White Palazzo" class="w-full h-full object-cover">
+                    <div class="gallery-overlay"><span class="text-white font-display text-lg tracking-wider">White Palazzo</span></div>
+                </div>
+                <div class="gallery-item rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&h=400&fit=crop&auto=format&q=80" alt="Dum Biryani" class="w-full h-full object-cover">
+                    <div class="gallery-overlay"><span class="text-white font-display text-lg tracking-wider">Dum Biryani</span></div>
+                </div>
+                <div class="gallery-item rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1574484284002-952d92456975?w=600&h=400&fit=crop&auto=format&q=80" alt="Paneer Tikka" class="w-full h-full object-cover">
+                    <div class="gallery-overlay"><span class="text-white font-display text-lg tracking-wider">Paneer Tikka</span></div>
+                </div>
+                <div class="gallery-item gi-4 rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&h=900&fit=crop&auto=format&q=80" alt="Indian Feast" class="w-full h-full object-cover">
+                    <div class="gallery-overlay"><span class="text-white font-display text-lg tracking-wider">Grand Feast</span></div>
+                </div>
+                <div class="gallery-item rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&h=400&fit=crop&auto=format&q=80" alt="Curry Spread" class="w-full h-full object-cover">
+                    <div class="gallery-overlay"><span class="text-white font-display text-lg tracking-wider">Curry Bar</span></div>
+                </div>
+                <div class="gallery-item gi-6 rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=1200&h=400&fit=crop&auto=format&q=80" alt="Tandoor Grill" class="w-full h-full object-cover">
+                    <div class="gallery-overlay"><span class="text-white font-display text-lg tracking-wider">Tandoor Grill</span></div>
+                </div>
+                <div class="gallery-item rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=600&h=400&fit=crop&auto=format&q=80" alt="Samosa Platter" class="w-full h-full object-cover">
+                    <div class="gallery-overlay"><span class="text-white font-display text-lg tracking-wider">Samosa Platter</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 6: TESTIMONIALS ============================== -->
+    <section id="testimonials" class="relative py-24 md:py-32 overflow-hidden" style="background:linear-gradient(135deg, #F5F0EA 0%, #FAF9F6 50%, #F0EBE3 100%);">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="text-center mb-16 reveal">
+                <span class="section-num" style="left:50%;transform:translateX(-50%);">05</span>
+                <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-4">Guest Voices</p>
+                <div class="gold-line-long mx-auto mb-8"></div>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-[44px] font-bold leading-tight">
+                    What Our Guests <span class="text-gold italic">Say</span>
+                </h2>
+                <div class="flex items-center justify-center gap-2 mt-6">
+                    <div class="flex gap-1">
+                        <i class="fas fa-star text-gold star-shimmer"></i>
+                        <i class="fas fa-star text-gold star-shimmer" style="animation-delay:0.2s"></i>
+                        <i class="fas fa-star text-gold star-shimmer" style="animation-delay:0.4s"></i>
+                        <i class="fas fa-star text-gold star-shimmer" style="animation-delay:0.6s"></i>
+                        <i class="fas fa-star-half-alt text-gold star-shimmer" style="animation-delay:0.8s"></i>
+                    </div>
+                    <span class="font-display text-2xl font-bold text-charcoal ml-2">4.7</span>
+                    <span class="text-warm-gray text-sm">/ 5.0</span>
+                </div>
+            </div>
+            <div class="max-w-3xl mx-auto relative reveal reveal-delay-1">
+                <div class="overflow-hidden rounded-2xl">
+                    <div id="testimonialTrack" class="testimonial-track">
+                        <div class="testimonial-slide px-4">
+                            <div class="bg-white rounded-2xl p-10 md:p-14 shadow-sm text-center">
+                                <i class="fas fa-quote-left text-gold/20 text-4xl mb-6"></i>
+                                <p class="font-display text-xl md:text-2xl text-charcoal leading-relaxed mb-8 italic">
+                                    "The Hyderabadi Dum Biryani here is absolutely divine — rivaling the best in the city. LIVI has become our go-to spot for celebrations. The <span class="text-gold not-italic font-semibold">delicious food</span> and warm hospitality make every visit memorable."
+                                </p>
+                                <div class="flex items-center justify-center gap-4">
+                                    <div class="w-12 h-12 rounded-full overflow-hidden"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&auto=format&q=80" alt="Priya Sharma" class="w-full h-full object-cover"></div>
+                                    <div class="text-left">
+                                        <p class="font-semibold text-charcoal text-sm">Priya Sharma</p>
+                                        <p class="text-warm-gray text-xs">Regular Guest</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial-slide px-4">
+                            <div class="bg-white rounded-2xl p-10 md:p-14 shadow-sm text-center">
+                                <i class="fas fa-quote-left text-gold/20 text-4xl mb-6"></i>
+                                <p class="font-display text-xl md:text-2xl text-charcoal leading-relaxed mb-8 italic">
+                                    "Exquisite <span class="text-gold not-italic font-semibold">ambience</span> and the warmest hospitality. The White Palazzo setting is breathtaking — we hosted our anniversary dinner here with a custom Indian feast. It was pure magic."
+                                </p>
+                                <div class="flex items-center justify-center gap-4">
+                                    <div class="w-12 h-12 rounded-full overflow-hidden"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&auto=format&q=80" alt="Rahul Verma" class="w-full h-full object-cover"></div>
+                                    <div class="text-left">
+                                        <p class="font-semibold text-charcoal text-sm">Rahul & Anjali Verma</p>
+                                        <p class="text-warm-gray text-xs">Anniversary Celebration</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="testimonial-slide px-4">
+                            <div class="bg-white rounded-2xl p-10 md:p-14 shadow-sm text-center">
+                                <i class="fas fa-quote-left text-gold/20 text-4xl mb-6"></i>
+                                <p class="font-display text-xl md:text-2xl text-charcoal leading-relaxed mb-8 italic">
+                                    "From the butter chicken pizza to the paneer tikka pasta, every dish is perfection. The <span class="text-gold not-italic font-semibold">attentive service</span> and stunning outdoor setting made our corporate retreat truly exceptional."
+                                </p>
+                                <div class="flex items-center justify-center gap-4">
+                                    <div class="w-12 h-12 rounded-full overflow-hidden"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&auto=format&q=80" alt="Karthik Reddy" class="w-full h-full object-cover"></div>
+                                    <div class="text-left">
+                                        <p class="font-semibold text-charcoal text-sm">Karthik Reddy</p>
+                                        <p class="text-warm-gray text-xs">Corporate Event</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-center gap-3 mt-8">
+                    <button onclick="goToTestimonial(0)" class="testi-dot w-6 h-2.5 rounded-full bg-gold transition-all duration-300" aria-label="Testimonial 1"></button>
+                    <button onclick="goToTestimonial(1)" class="testi-dot w-2.5 h-2.5 rounded-full bg-gold/30 transition-all duration-300" aria-label="Testimonial 2"></button>
+                    <button onclick="goToTestimonial(2)" class="testi-dot w-2.5 h-2.5 rounded-full bg-gold/30 transition-all duration-300" aria-label="Testimonial 3"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 7: DELIVERY PARTNERS ============================== -->
+    <section id="delivery" class="relative py-20 md:py-24 bg-cream">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="text-center mb-12 reveal">
+                <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-4">Order Online</p>
+                <div class="gold-line-long mx-auto mb-8"></div>
+                <h2 class="font-display text-3xl md:text-4xl font-bold leading-tight">
+                    Delivered to Your <span class="text-gold italic">Doorstep</span>
+                </h2>
+                <p class="text-warm-gray mt-4 max-w-lg mx-auto text-[15px]">Enjoy LIVI's signature Indian & fusion dishes from the comfort of your home.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-center gap-6 max-w-xl mx-auto reveal reveal-delay-1">
+                <a href="#" class="delivery-card bg-white rounded-xl p-8 flex flex-col items-center gap-4 border border-transparent shadow-sm flex-1">
+                    <div class="w-20 h-20 rounded-full bg-charcoal flex items-center justify-center">
+                        <span class="text-white font-bold text-xl tracking-wide">Z</span>
+                    </div>
+                    <p class="font-display text-lg font-semibold">Zomato</p>
+                    <span class="text-gold text-[11px] tracking-[2px] uppercase font-semibold flex items-center gap-2">Order Now <i class="fas fa-arrow-right text-[10px]"></i></span>
+                </a>
+                <a href="#" class="delivery-card bg-white rounded-xl p-8 flex flex-col items-center gap-4 border border-transparent shadow-sm flex-1">
+                    <div class="w-20 h-20 rounded-full bg-charcoal flex items-center justify-center">
+                        <span class="text-white font-bold text-xl tracking-wide">S</span>
+                    </div>
+                    <p class="font-display text-lg font-semibold">Swiggy</p>
+                    <span class="text-gold text-[11px] tracking-[2px] uppercase font-semibold flex items-center gap-2">Order Now <i class="fas fa-arrow-right text-[10px]"></i></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 8: LOCATION ============================== -->
+    <section id="contact" class="relative py-24 md:py-32 bg-cream-dark overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="text-center mb-16 reveal">
+                <span class="section-num" style="left:50%;transform:translateX(-50%);">06</span>
+                <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-4">Find Us</p>
+                <div class="gold-line-long mx-auto mb-8"></div>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-[44px] font-bold leading-tight">
+                    Location & <span class="text-gold italic">Directions</span>
+                </h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 reveal reveal-delay-1">
+                <div class="lg:col-span-3 rounded-xl overflow-hidden shadow-lg h-[400px] lg:h-[500px]">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3809.1!2d78.33!3d17.43!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTfCsDI1JzQ4LjAiTiA3OMKwMTknNDguMCJF!5e0!3m2!1sen!2sin!4v1700000000000" width="100%" height="100%" style="border:0; filter:grayscale(0.6) contrast(1.1);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="LIVI Cafe Location"></iframe>
+                </div>
+                <div class="lg:col-span-2 flex flex-col justify-center">
+                    <div class="space-y-8">
+                        <div>
+                            <p class="text-gold text-[11px] tracking-[3px] uppercase font-semibold mb-3">Address</p>
+                            <p class="text-charcoal leading-relaxed font-medium">Sark Green Fields, White Palazzo,<br>Hno 12-258, Shankarpalle,<br>Mokila, Hyderabad,<br>Telangana 501203</p>
+                        </div>
+                        <div class="gold-line"></div>
+                        <div>
+                            <p class="text-gold text-[11px] tracking-[3px] uppercase font-semibold mb-3">Phone</p>
+                            <a href="tel:07770877738" class="text-charcoal font-medium text-lg hover:text-gold transition-colors">077708 77738</a>
+                        </div>
+                        <div class="gold-line"></div>
+                        <div>
+                            <p class="text-gold text-[11px] tracking-[3px] uppercase font-semibold mb-3">Hours</p>
+                            <p class="text-charcoal font-medium">Open Daily</p>
+                            <p class="text-warm-gray text-sm">11:00 AM — 11:00 PM</p>
+                        </div>
+                        <a href="https://maps.google.com" target="_blank" rel="noopener" class="btn-outline-gold inline-block text-center !text-sm">
+                            <i class="fas fa-directions mr-2"></i>Get Directions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 9: RESERVATION ============================== -->
+    <section id="reservation" class="relative py-24 md:py-32 bg-charcoal overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 rounded-full bg-gold/[0.03] blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-gold/[0.03] blur-3xl"></div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <span class="section-num" style="color:rgba(200,169,126,0.06);">07</span>
+                    <p class="text-gold text-[11px] tracking-[4px] uppercase font-semibold mb-4">Reservation</p>
+                    <div class="gold-line mb-8"></div>
+                    <h2 class="font-display text-3xl md:text-4xl lg:text-[44px] font-bold leading-tight text-white mb-6">
+                        Reserve Your<br><span class="text-gold italic">Table</span>
+                    </h2>
+                    <p class="text-white/50 leading-relaxed mb-8 text-[15px]">
+                        Secure your spot at LIVI for an unforgettable dining experience. From a relaxed biryani brunch to an elegant multi-course dinner, we'll ensure every moment is perfect.
+                    </p>
+                    <div class="flex items-center gap-4 text-white/40 text-sm">
+                        <i class="fas fa-phone-alt text-gold"></i>
+                        <span>For immediate assistance, call <a href="tel:07770877738" class="text-gold hover:text-gold-light transition-colors">077708 77738</a></span>
+                    </div>
+                    <!-- Small feature food image -->
+                    <div class="mt-10 hidden lg:block">
+                        <div class="relative w-48 h-32 rounded-lg overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=300&h=200&fit=crop&auto=format&q=80" alt="Fresh Naan from Tandoor" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                            <p class="absolute bottom-3 left-3 text-white text-[10px] tracking-[2px] uppercase font-semibold">Fresh from Tandoor</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal reveal-delay-2">
+                    <form id="reservationForm" onsubmit="submitReservation(event)" class="glass rounded-2xl p-8 md:p-10 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label class="text-white/40 text-[11px] tracking-[2px] uppercase font-semibold block mb-2">Full Name</label>
+                                <input type="text" class="form-input" placeholder="John Doe" required>
+                            </div>
+                            <div>
+                                <label class="text-white/40 text-[11px] tracking-[2px] uppercase font-semibold block mb-2">Phone</label>
+                                <input type="tel" class="form-input" placeholder="+91 98765 43210" required>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                            <div>
+                                <label class="text-white/40 text-[11px] tracking-[2px] uppercase font-semibold block mb-2">Date</label>
+                                <input type="date" class="form-input" required>
+                            </div>
+                            <div>
+                                <label class="text-white/40 text-[11px] tracking-[2px] uppercase font-semibold block mb-2">Time</label>
+                                <select class="form-input" required>
+                                    <option value="" disabled selected style="color:rgba(250,249,246,0.4);">Select</option>
+                                    <option value="11:00" style="color:#1a1a1a;">11:00 AM</option>
+                                    <option value="12:00" style="color:#1a1a1a;">12:00 PM</option>
+                                    <option value="13:00" style="color:#1a1a1a;">1:00 PM</option>
+                                    <option value="14:00" style="color:#1a1a1a;">2:00 PM</option>
+                                    <option value="18:00" style="color:#1a1a1a;">6:00 PM</option>
+                                    <option value="19:00" style="color:#1a1a1a;">7:00 PM</option>
+                                    <option value="20:00" style="color:#1a1a1a;">8:00 PM</option>
+                                    <option value="21:00" style="color:#1a1a1a;">9:00 PM</option>
+                                    <option value="22:00" style="color:#1a1a1a;">10:00 PM</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-white/40 text-[11px] tracking-[2px] uppercase font-semibold block mb-2">Guests</label>
+                                <select class="form-input" required>
+                                    <option value="" disabled selected style="color:rgba(250,249,246,0.4);">Select</option>
+                                    <option value="1" style="color:#1a1a1a;">1 Guest</option>
+                                    <option value="2" style="color:#1a1a1a;">2 Guests</option>
+                                    <option value="3" style="color:#1a1a1a;">3 Guests</option>
+                                    <option value="4" style="color:#1a1a1a;">4 Guests</option>
+                                    <option value="5" style="color:#1a1a1a;">5 Guests</option>
+                                    <option value="6" style="color:#1a1a1a;">6+ Guests</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-white/40 text-[11px] tracking-[2px] uppercase font-semibold block mb-2">Special Requests</label>
+                            <textarea class="form-input resize-none" rows="3" placeholder="Dietary requirements, occasion details, preference for Indian or Continental..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-gold w-full !py-4 mt-2"><span>Confirm Reservation</span></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================== SECTION 10: FOOTER ============================== -->
+    <footer class="bg-[#111111] pt-20 pb-8 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 pb-16 border-b border-white/[0.06]">
+                <div class="lg:col-span-1">
+                    <span class="font-display text-3xl font-bold text-white tracking-wider">LIVI</span>
+                    <span class="block text-[9px] tracking-[4px] uppercase text-white/40 font-medium -mt-1 mb-5">Cafe & Kitchen</span>
+                    <p class="text-white/30 text-sm leading-relaxed mb-6">Where culinary artistry meets timeless elegance in the heart of Sark Green Fields, Hyderabad.</p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/30 hover:border-gold hover:text-gold transition-all duration-300 text-sm" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/30 hover:border-gold hover:text-gold transition-all duration-300 text-sm" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/30 hover:border-gold hover:text-gold transition-all duration-300 text-sm" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/30 hover:border-gold hover:text-gold transition-all duration-300 text-sm" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-gold text-[11px] tracking-[3px] uppercase font-semibold mb-6">Explore</p>
+                    <ul class="space-y-3">
+                        <li><a href="#about" class="text-white/40 text-sm hover:text-gold transition-colors duration-300">About Us</a></li>
+                        <li><a href="#menu" class="text-white/40 text-sm hover:text-gold transition-colors duration-300">Signature Menu</a></li>
+                        <li><a href="#events" class="text-white/40 text-sm hover:text-gold transition-colors duration-300">Weddings & Events</a></li>
+                        <li><a href="#gallery" class="text-white/40 text-sm hover:text-gold transition-colors duration-300">Gallery</a></li>
+                        <li><a href="#reservation" class="text-white/40 text-sm hover:text-gold transition-colors duration-300">Reservations</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-gold text-[11px] tracking-[3px] uppercase font-semibold mb-6">Contact</p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-map-marker-alt text-gold/50 text-sm mt-1"></i>
+                            <span class="text-white/40 text-sm leading-relaxed">Sark Green Fields, White Palazzo, Hno 12-258, Shankarpalle, Mokila, Hyderabad 501203</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-phone-alt text-gold/50 text-sm"></i>
+                            <a href="tel:07770877738" class="text-white/40 text-sm hover:text-gold transition-colors">077708 77738</a>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-clock text-gold/50 text-sm"></i>
+                            <span class="text-white/40 text-sm">Open until 11 PM</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-gold text-[11px] tracking-[3px] uppercase font-semibold mb-6">Newsletter</p>
+                    <p class="text-white/30 text-sm leading-relaxed mb-5">Stay updated with our latest offerings, festive specials, and exclusive event invitations.</p>
+                    <form onsubmit="submitNewsletter(event)" class="flex">
+                        <input type="email" placeholder="Your email" class="form-input !border-white/10 !rounded-l-lg !rounded-r-none !py-3 flex-1" required>
+                        <button type="submit" class="bg-gold hover:bg-gold-dark text-white px-5 rounded-r-lg transition-colors duration-300 border-none cursor-pointer">
+                            <i class="fas fa-arrow-right text-sm"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row items-center justify-between pt-8 gap-4">
+                <p class="text-white/20 text-xs tracking-wider">&copy; 2025 LIVI Cafe & Kitchen. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="text-white/20 text-xs hover:text-gold transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-white/20 text-xs hover:text-gold transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        const header = document.getElementById('mainHeader');
+        window.addEventListener('scroll', () => {
+            header.classList.toggle('header-scrolled', window.scrollY > 80);
+        }, { passive: true });
+
+        const mobileMenu = document.getElementById('mobileMenu');
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            mobileMenu.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        });
+        function closeMobileMenu() {
+            mobileMenu.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        document.getElementById('menuClose').addEventListener('click', closeMobileMenu);
+        document.querySelectorAll('.mobile-nav-link').forEach(link => link.addEventListener('click', closeMobileMenu));
+
+        const enquiryModal = document.getElementById('enquiryModal');
+        function openEnquiry() {
+            enquiryModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeEnquiry() {
+            enquiryModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        enquiryModal.addEventListener('click', (e) => { if (e.target === enquiryModal) closeEnquiry(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closeEnquiry(); closeMobileMenu(); }
+        });
+
+        const menuCarousel = document.getElementById('menuCarousel');
+        function scrollMenu(dir) {
+            const cardWidth = menuCarousel.querySelector('.menu-card').offsetWidth + 24;
+            menuCarousel.scrollBy({ left: dir * cardWidth, behavior: 'smooth' });
+        }
+
+        const testiTrack = document.getElementById('testimonialTrack');
+        const testiDots = document.querySelectorAll('.testi-dot');
+        let currentTesti = 0, testiInterval;
+        function goToTestimonial(index) {
+            currentTesti = index;
+            testiTrack.style.transform = `translateX(-${index * 100}%)`;
+            testiDots.forEach((dot, i) => {
+                const isActive = i === index;
+                dot.classList.toggle('bg-gold', isActive);
+                dot.classList.toggle('bg-gold/30', !isActive);
+                dot.style.width = isActive ? '24px' : '10px';
+            });
+            clearInterval(testiInterval);
+            testiInterval = setInterval(() => goToTestimonial((currentTesti + 1) % 3), 5000);
+        }
+        testiInterval = setInterval(() => goToTestimonial((currentTesti + 1) % 3), 5000);
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        let toastTimeout;
+        function showToast(msg) {
+            clearTimeout(toastTimeout);
+            toastMsg.textContent = msg;
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        function submitEnquiry(e) { e.preventDefault(); closeEnquiry(); e.target.reset(); showToast('Enquiry sent successfully! We\'ll get back to you soon.'); }
+        function submitReservation(e) { e.preventDefault(); e.target.reset(); showToast('Reservation confirmed! We look forward to welcoming you.'); }
+        function submitNewsletter(e) { e.preventDefault(); e.target.reset(); showToast('Subscribed! You\'ll receive our latest updates.'); }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - header.offsetHeight, behavior: 'smooth' });
+                }
+            });
+        });
+
+        const heroImg = document.querySelector('.hero-bg-img');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY < window.innerHeight) {
+                heroImg.style.transform = `translateY(${window.scrollY * 0.3}px) scale(1.05)`;
+            }
+        }, { passive: true });
+    </script>
+</body>
+</html>
